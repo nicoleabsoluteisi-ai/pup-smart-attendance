@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import type { AttendanceStatus } from "../data/mock";
+import type { AttendanceStatus } from "../../data/mock";
 
 const styles: Record<AttendanceStatus, { bg: string; dot: string; text: string; border: string }> = {
   Present: { bg: "#E6F7EC", dot: "#2E9E4F", text: "#1E7A3A", border: "#9AD7AF" },
