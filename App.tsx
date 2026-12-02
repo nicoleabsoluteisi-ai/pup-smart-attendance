@@ -12,6 +12,8 @@ import StatCard from "./src/components/dashboard.page/StatCard";
 import AttendanceTrend from "./src/components/dashboard.page/AttendanceTrend";
 import StatusDistribution from "./src/components/dashboard.page/StatusDistribution";
 import AttendanceTable from "./src/components/dashboard.page/AttendanceTable";
+import Reports from "./src/components/reports.page/Reports";
+import Settings from "./src/components/settings.page/Settings";
 import { stats } from "./src/data/mock";
 
 const WIDE_BREAKPOINT = 900;
@@ -96,7 +98,36 @@ export default function App() {
     </View>
   );
 
-  const content = active === "registration" ? registration : dashboard;
+  const reports = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <Reports compact={!isWide} />
+    </View>
+  );
+
+  const settings = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <Settings compact={!isWide} />
+    </View>
+  );
+
+  const content =
+    active === "registration"
+      ? registration
+      : active === "reports"
+      ? reports
+      : active === "settings"
+      ? settings
+      : dashboard;
 
   return (
     <SafeAreaProvider>
