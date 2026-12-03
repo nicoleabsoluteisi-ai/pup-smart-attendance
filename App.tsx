@@ -14,6 +14,8 @@ import StatusDistribution from "./src/components/dashboard.page/StatusDistributi
 import AttendanceTable from "./src/components/dashboard.page/AttendanceTable";
 import Reports from "./src/components/reports.page/Reports";
 import Settings from "./src/components/settings.page/Settings";
+import AttendanceRecord from "./src/components/attendance.record.page/AttendanceRecord";
+import History from "./src/components/history.page/History";
 import { stats } from "./src/data/mock";
 
 const WIDE_BREAKPOINT = 900;
@@ -120,6 +122,28 @@ export default function App() {
     </View>
   );
 
+  const attendanceRecord = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <AttendanceRecord compact={!isWide} />
+    </View>
+  );
+
+  const history = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <History compact={!isWide} />
+    </View>
+  );
+
   const content =
     active === "registration"
       ? registration
@@ -127,6 +151,10 @@ export default function App() {
       ? reports
       : active === "settings"
       ? settings
+      : active === "records"
+      ? attendanceRecord
+      : active === "history"
+      ? history
       : dashboard;
 
   return (
