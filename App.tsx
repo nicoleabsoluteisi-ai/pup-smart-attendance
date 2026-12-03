@@ -16,6 +16,8 @@ import Reports from "./src/components/reports.page/Reports";
 import Settings from "./src/components/settings.page/Settings";
 import AttendanceRecord from "./src/components/attendance.record.page/AttendanceRecord";
 import History from "./src/components/history.page/History";
+import ClassDetail from "./src/components/class.detail.page/ClassDetail";
+import AttendanceDetail from "./src/components/attendance.detail.page/AttendanceDetail";
 import { stats } from "./src/data/mock";
 
 const WIDE_BREAKPOINT = 900;
@@ -25,6 +27,7 @@ export default function App() {
   const isWide = width >= WIDE_BREAKPOINT;
   const [active, setActive] = useState("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailView, setDetailView] = useState<{ type: "class" | "attendance"; className: string } | null>(null);
 
   const menuButton = !isWide && (
     <Pressable
@@ -129,7 +132,11 @@ export default function App() {
           {menuButton}
         </View>
       )}
-      <AttendanceRecord compact={!isWide} />
+      <AttendanceRecord
+        compact={!isWide}
+        onViewClass={(className) => setDetailView({ type: "class", className })}
+        onViewAttendance={(className) => setDetailView({ type: "attendance", className })}
+      />
     </View>
   );
 
@@ -145,7 +152,11 @@ export default function App() {
   );
 
   const content =
-    active === "registration"
+    detailView
+      ? detailView.type === "class"
+        ? <ClassDetail className={detailView.className} onBack={() => setDetailView(null)} compact={!isWide} />
+        : <AttendanceDetail className={detailView.className} onBack={() => setDetailView(null)} compact={!isWide} />
+      : active === "registration"
       ? registration
       : active === "reports"
       ? reports
