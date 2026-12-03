@@ -1,8 +1,10 @@
-import React from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import React, { useState } from "react";
+import { View, Text, Pressable, ScrollView, Alert } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { reportsData } from "../../data/mock";
 import StatusBadge from "../dashboard.page/StatusBadge";
+import type { AttendanceWithStudent } from "../../lib/api";
+import type { AttendanceStatus } from "../../data/mock";
+import { exportAttendanceToCSV } from "../../lib/export";
 
 const COLS = [
   { key: "date", label: "Date", w: 130 },
@@ -13,7 +15,41 @@ const COLS = [
   { key: "status", label: "Status", w: 120 },
 ] as const;
 
-export default function ReportsTable() {
+interface Props {
+  data?: AttendanceWithStudent[];
+}
+
+export default function ReportsTable({ data = [] }: Props) {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const tableData = data.map((row) => ({
+    id: row.id,
+    date: row.date,
+    studentId: row.student?.student_id || "N/A",
+    name: row.student?.name || "N/A",
+    className: row.class,
+    timeIn: row.time_in || "N/A",
+    status: row.status as AttendanceStatus,
+  }));
+
+  const handleDownload = async () => {
+    if (tableData.length === 0) {
+      Alert.alert("No Data", "There are no records to download.");
+      return;
+    }
+
+    setIsDownloading(true);
+    try {
+      await exportAttendanceToCSV(data, "attendance_report");
+      Alert.alert("Success", "Attendance report downloaded successfully.");
+    } catch (error) {
+      Alert.alert("Error", "Failed to download attendance report.");
+      console.error("Download error:", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <View
       className="mt-6 rounded-2xl bg-white p-5 shadow-md"
@@ -23,14 +59,19 @@ export default function ReportsTable() {
         <Text className="text-xl font-extrabold text-maroon">
           Record Preview
         </Text>
-        <Pressable className="flex-row items-center rounded-lg border border-maroon bg-maroon-soft px-4 py-2">
+        <Pressable
+          onPress={handleDownload}
+          disabled={isDownloading}
+          className="flex-row items-center rounded-lg border border-maroon bg-maroon-soft px-4 py-2 opacity-100"
+          style={{ opacity: isDownloading ? 0.6 : 1 }}
+        >
           <MaterialCommunityIcons
             name="download"
             size={20}
             color="#800000"
           />
           <Text className="ml-2 text-base font-bold text-maroon">
-            Download
+            {isDownloading ? "Downloading..." : "Download"}
           </Text>
         </Pressable>
       </View>
@@ -57,26 +98,32 @@ export default function ReportsTable() {
           </View>
 
           {/* Rows */}
-          {reportsData.map((row) => (
-            <View
-              key={row.id}
-              className="flex-row items-center border-t border-maroon-border bg-white"
-            >
-              {COLS.map((c) => (
-                <View
-                  key={c.key}
-                  style={{ width: c.w }}
-                  className="items-center justify-center py-4"
-                >
-                  {c.key === "status" ? (
-                    <StatusBadge status={row.status} />
-                  ) : (
-                    <Text className="text-sm text-black">{row[c.key]}</Text>
-                  )}
-                </View>
-              ))}
+          {tableData.length > 0 ? (
+            tableData.map((row) => (
+              <View
+                key={row.id}
+                className="flex-row items-center border-t border-maroon-border bg-white"
+              >
+                {COLS.map((c) => (
+                  <View
+                    key={c.key}
+                    style={{ width: c.w }}
+                    className="items-center justify-center py-4"
+                  >
+                    {c.key === "status" ? (
+                      <StatusBadge status={row.status} />
+                    ) : (
+                      <Text className="text-sm text-black">{row[c.key]}</Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            ))
+          ) : (
+            <View className="py-10">
+              <Text className="text-center text-gray-500">No attendance records found</Text>
             </View>
-          ))}
+          )}
         </View>
       </ScrollView>
     </View>
