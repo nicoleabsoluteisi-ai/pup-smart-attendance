@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable } from "react-native";
+import { View, Text, TextInput, Pressable, Alert } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function General() {
   const [firstName, setFirstName] = useState("Geeleyah");
@@ -9,6 +10,54 @@ export default function General() {
   const [phone, setPhone] = useState("+(63)9275432");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSaveChanges = async () => {
+    // Validation
+    if (!firstName.trim() || !lastName.trim()) {
+      Alert.alert("Error", "First name and last name are required.");
+      return;
+    }
+
+    if (!email.trim() || !email.includes("@")) {
+      Alert.alert("Error", "Please enter a valid email address.");
+      return;
+    }
+
+    if (newPassword && newPassword.length < 6) {
+      Alert.alert("Error", "New password must be at least 6 characters.");
+      return;
+    }
+
+    if (newPassword && !currentPassword) {
+      Alert.alert("Error", "Please enter your current password to change your password.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      // Save to local storage (in production, this would be an API call)
+      const userProfile = {
+        firstName,
+        lastName,
+        email,
+        phone,
+      };
+
+      await AsyncStorage.setItem("userProfile", JSON.stringify(userProfile));
+
+      // Clear password fields after save
+      setCurrentPassword("");
+      setNewPassword("");
+
+      Alert.alert("Success", "Your profile has been updated successfully.");
+    } catch (error) {
+      Alert.alert("Error", "Failed to save changes. Please try again.");
+      console.error("Save error:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <View className="mt-6 flex-col gap-6">
@@ -97,8 +146,15 @@ export default function General() {
       </View>
 
       {/* Save Button */}
-      <Pressable className="rounded-xl bg-maroon px-6 py-4 shadow-md" style={{ elevation: 3 }}>
-        <Text className="text-center text-base font-bold text-white">Save Changes</Text>
+      <Pressable
+        onPress={handleSaveChanges}
+        disabled={isSaving}
+        className="rounded-xl bg-maroon px-6 py-4 shadow-md"
+        style={{ elevation: 3, opacity: isSaving ? 0.6 : 1 }}
+      >
+        <Text className="text-center text-base font-bold text-white">
+          {isSaving ? "Saving..." : "Save Changes"}
+        </Text>
       </Pressable>
     </View>
   );
