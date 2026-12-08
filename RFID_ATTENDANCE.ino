@@ -133,6 +133,21 @@ String fitText(const String& text, int maxChars) {
   return text.substring(0, maxChars - 3) + "...";
 }
 
+String urlEncode(const String& str) {
+  String encoded = "";
+  char buf[4];
+  for (size_t i = 0; i < str.length(); i++) {
+    char c = str[i];
+    if (isalnum((unsigned char)c) || c == '-' || c == '_' || c == '.' || c == '~') {
+      encoded += c;
+    } else {
+      snprintf(buf, sizeof(buf), "%%%02X", (unsigned char)c);
+      encoded += buf;
+    }
+  }
+  return encoded;
+}
+
 uint32_t angleToDuty(int angle) {
   angle = constrain(angle, 0, 180);
   uint32_t pulseUs = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
@@ -205,7 +220,7 @@ String getFormattedTimestamp() {
 String getSqlDateString() {
   struct tm timeinfo;
   if (!getLocalTime(&timeinfo, 50)) {
-    return "2026-12-03";
+    return "2026-12-06";
   }
   char buf[12];
   strftime(buf, sizeof(buf), "%Y-%m-%d", &timeinfo);
@@ -605,8 +620,12 @@ int lookupStudentInSupabase(const String& uid) {
     return -1;
   }
 
+  String cleanUid = uid;
+  cleanUid.trim();
+  cleanUid.toUpperCase();
+
   String url = String(SUPABASE_STUDENTS_URL) +
-               "?rfid_uid=eq." + uid +
+               "?rfid_uid=eq." + urlEncode(cleanUid) +
                "&select=student_id,name,first_name,last_name,class_name&limit=1";
 
   WiFiClientSecure client;
@@ -651,7 +670,7 @@ int lookupStudentInSupabase(const String& uid) {
   if (fullName.length() == 0) fullName = "Student";
   if (className.length() == 0) className = ROOM_NO;
 
-  return upsertLocalRoster(uid, studentId, fullName, className);
+  return upsertLocalRoster(cleanUid, studentId, fullName, className);
 }
 
 // Inserts a valid row into `attendance`: student_id, class, date, time_in, status
@@ -705,6 +724,56 @@ bool postAttendanceToSupabase(const String& studentId,
   return true;
 }
 
+// Updates `time_out` on today's attendance row for `studentId` where `time_out` is still null
+bool patchTimeOutInSupabase(const String& studentId,
+                            const String& dateStr,
+                            const String& timeOutStr) {
+  if (WiFi.status() != WL_CONNECTED) {
+    connectWiFi();
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Supabase time_out skipped: Wi-Fi not connected.");
+    return false;
+  }
+
+  String url = String(SUPABASE_ATTENDANCE_URL) +
+               "?student_id=eq." + urlEncode(studentId) +
+               "&date=eq." + urlEncode(dateStr) +
+               "&time_out=is.null";
+
+  JsonDocument doc;
+  doc["time_out"] = timeOutStr;
+
+  String body;
+  serializeJson(doc, body);
+
+  WiFiClientSecure client;
+  client.setInsecure();
+
+  HTTPClient http;
+  http.setTimeout(7000);
+  if (!http.begin(client, url)) {
+    Serial.println("Supabase PATCH begin() failed.");
+    return false;
+  }
+
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("apikey", SUPABASE_API_KEY);
+  http.addHeader("Authorization", String("Bearer ") + SUPABASE_API_KEY);
+  http.addHeader("Prefer", "return=minimal");
+
+  int httpCode = http.PATCH(body);
+  String resp = http.getString();
+  http.end();
+
+  Serial.printf("Supabase PATCH (time_out) -> HTTP %d\n", httpCode);
+  if (httpCode < 200 || httpCode >= 300) {
+    if (resp.length() > 0) Serial.println("Supabase PATCH error: " + resp);
+    return false;
+  }
+  return true;
+}
+
 String uidToString() {
   String uid = "";
   for (byte i = 0; i < mfrc522.uid.size; i++) {
@@ -748,7 +817,7 @@ void initTft() {
   pinMode(TFT_CS, OUTPUT);
   digitalWrite(TFT_CS, HIGH);
   tft.begin();
-  tft.setRotation(1);
+  tft.setRotation(3);
   tftReady = true;
 
   beginTftSpi();
@@ -951,14 +1020,18 @@ void loop() {
   if (!registered) {
     Serial.printf("Register via Serial: ADD %s|<ID_NUMBER>|<NAME>|<SECTION_OR_ROLE>\n", uid.c_str());
     Serial.println("Supabase : SKIPPED (card is UNREGISTERED)");
-  } else {
-    String attendanceStatus = (status == "TIME_IN") ? "Present" : "Time Out";
+  } else if (status == "TIME_IN") {
     bool synced = postAttendanceToSupabase(personId,
                                            sectionOrRole,
                                            getSqlDateString(),
                                            getSqlTimeString(),
-                                           attendanceStatus);
-    Serial.println(synced ? "Supabase : SAVED" : "Supabase : NOT SAVED");
+                                           "Present");
+    Serial.println(synced ? "Supabase (TIME_IN) : SAVED" : "Supabase (TIME_IN) : NOT SAVED");
+  } else {
+    bool synced = patchTimeOutInSupabase(personId,
+                                         getSqlDateString(),
+                                         getSqlTimeString());
+    Serial.println(synced ? "Supabase (TIME_OUT) : SAVED" : "Supabase (TIME_OUT) : NOT SAVED");
   }
 
   serialRule();
