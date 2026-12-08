@@ -113,3 +113,176 @@ export const navItems = [
   { key: "reports", label: "Reports", icon: "file-document" },
   { key: "settings", label: "Settings", icon: "cog" },
 ] as const;
+
+export const reportsData: AttendanceRow[] = [
+  {
+    id: "1",
+    date: "Sept. 16, 2026",
+    studentId: "2023-1045",
+    name: "Dela Cruz, Maria Ana",
+    className: "CMPE 454",
+    timeIn: "10:24 AM",
+    status: "Late",
+  },
+  {
+    id: "2",
+    date: "Sept. 16, 2026",
+    studentId: "2023-1102",
+    name: "Santos, Juan Miguel",
+    className: "CMPE 454",
+    timeIn: "10:01 AM",
+    status: "Present",
+  },
+  {
+    id: "3",
+    date: "Sept. 16, 2026",
+    studentId: "2023-1178",
+    name: "Reyes, Angelica Rose",
+    className: "CMPE 402",
+    timeIn: "09:58 AM",
+    status: "Present",
+  },
+  {
+    id: "4",
+    date: "Sept. 16, 2026",
+    studentId: "2023-1210",
+    name: "Garcia, Paolo Luis",
+    className: "CMPE 404",
+    timeIn: "--",
+    status: "Absent",
+  },
+  {
+    id: "5",
+    date: "Sept. 16, 2026",
+    studentId: "2023-1254",
+    name: "Bautista, Kristine Joy",
+    className: "CMPE 401",
+    timeIn: "10:03 AM",
+    status: "Present",
+  },
+  {
+    id: "6",
+    date: "Sept. 17, 2026",
+    studentId: "2023-1045",
+    name: "Dela Cruz, Maria Ana",
+    className: "CMPE 454",
+    timeIn: "10:15 AM",
+    status: "Late",
+  },
+  {
+    id: "7",
+    date: "Sept. 17, 2026",
+    studentId: "2023-1102",
+    name: "Santos, Juan Miguel",
+    className: "CMPE 454",
+    timeIn: "09:55 AM",
+    status: "Present",
+  },
+  {
+    id: "8",
+    date: "Sept. 17, 2026",
+    studentId: "2023-1178",
+    name: "Reyes, Angelica Rose",
+    className: "CMPE 402",
+    timeIn: "09:52 AM",
+    status: "Present",
+  },
+  {
+    id: "9",
+    date: "Sept. 17, 2026",
+    studentId: "2023-1210",
+    name: "Garcia, Paolo Luis",
+    className: "CMPE 404",
+    timeIn: "10:05 AM",
+    status: "Late",
+  },
+  {
+    id: "10",
+    date: "Sept. 17, 2026",
+    studentId: "2023-1254",
+    name: "Bautista, Kristine Joy",
+    className: "CMPE 401",
+    timeIn: "09:50 AM",
+    status: "Present",
+  },
+];
+
+export const classOptions = ["All Classes", "CMPE 401", "CMPE 402", "CMPE 404", "CMPE 454"];
+
+export const statusOptions = ["All Status", "Present", "Late", "Absent"];
+
+export interface Subject {
+  id: string;
+  code: string;
+  section: string;
+  name: string;
+  schedule: string;
+  room: string;
+  students: number;
+  attendanceRate: number;
+}
+
+export const subjects: Subject[] = [
+  {
+    id: "1",
+    code: "CMPE 401",
+    section: "BSCPE 4-1",
+    name: "Database Management Systems",
+    schedule: "Fri · 2:30PM - 8:30PM",
+    room: "Room 401",
+    students: 38,
+    attendanceRate: 92.1,
+  },
+  {
+    id: "2",
+    code: "CMPE 402",
+    section: "BSCPE 4-1",
+    name: "Software Engineering",
+    schedule: "Mon · 8:00AM - 2:00PM",
+    room: "Room 302",
+    students: 38,
+    attendanceRate: 88.5,
+  },
+  {
+    id: "3",
+    code: "CMPE 404",
+    section: "BSCPE 4-1",
+    name: "Computer Networks",
+    schedule: "Wed · 1:00PM - 7:00PM",
+    room: "Room 404",
+    students: 38,
+    attendanceRate: 95.2,
+  },
+  {
+    id: "4",
+    code: "CMPE 454",
+    section: "BSCPE 4-1",
+    name: "Machine Learning",
+    schedule: "Tue · 9:00AM - 3:00PM",
+    room: "Room 454",
+    students: 38,
+    attendanceRate: 90.8,
+  },
+  {
+    id: "5",
+    code: "CMPE 405",
+    section: "BSCPE 4-1",
+    name: "Operating Systems",
+    schedule: "Thu · 10:00AM - 4:00PM",
+    room: "Room 405",
+    students: 38,
+    attendanceRate: 87.3,
+  },
+  {
+    id: "6",
+    code: "CMPE 406",
+    section: "BSCPE 4-1",
+    name: "Web Development",
+    schedule: "Fri · 8:00AM - 2:00PM",
+    room: "Room 406",
+    students: 38,
+    attendanceRate: 93.7,
+  },
+];
+
+export const semesterOptions = ["1st Semester - AY 2025-2026", "2nd Semester - AY 2025-2026"];

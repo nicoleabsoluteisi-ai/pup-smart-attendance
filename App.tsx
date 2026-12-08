@@ -12,6 +12,12 @@ import StatCard from "./src/components/dashboard.page/StatCard";
 import AttendanceTrend from "./src/components/dashboard.page/AttendanceTrend";
 import StatusDistribution from "./src/components/dashboard.page/StatusDistribution";
 import AttendanceTable from "./src/components/dashboard.page/AttendanceTable";
+import Reports from "./src/components/reports.page/Reports";
+import Settings from "./src/components/settings.page/Settings";
+import AttendanceRecord from "./src/components/attendance.record.page/AttendanceRecord";
+import History from "./src/components/history.page/History";
+import ClassDetail from "./src/components/class.detail.page/ClassDetail";
+import AttendanceDetail from "./src/components/attendance.detail.page/AttendanceDetail";
 import { stats } from "./src/data/mock";
 
 const WIDE_BREAKPOINT = 900;
@@ -21,6 +27,7 @@ export default function App() {
   const isWide = width >= WIDE_BREAKPOINT;
   const [active, setActive] = useState("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [detailView, setDetailView] = useState<{ type: "class" | "attendance"; className: string } | null>(null);
 
   const menuButton = !isWide && (
     <Pressable
@@ -96,7 +103,70 @@ export default function App() {
     </View>
   );
 
-  const content = active === "registration" ? registration : dashboard;
+  const reports = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <Reports compact={!isWide} />
+    </View>
+  );
+
+  const settings = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <Settings compact={!isWide} />
+    </View>
+  );
+
+  const attendanceRecord = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <AttendanceRecord
+        compact={!isWide}
+        onViewClass={(className) => setDetailView({ type: "class", className })}
+        onViewAttendance={(className) => setDetailView({ type: "attendance", className })}
+      />
+    </View>
+  );
+
+  const history = (
+    <View className="flex-1 bg-maroon-soft">
+      {!isWide && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+          {menuButton}
+        </View>
+      )}
+      <History compact={!isWide} />
+    </View>
+  );
+
+  const content =
+    detailView
+      ? detailView.type === "class"
+        ? <ClassDetail className={detailView.className} onBack={() => setDetailView(null)} compact={!isWide} />
+        : <AttendanceDetail className={detailView.className} onBack={() => setDetailView(null)} compact={!isWide} />
+      : active === "registration"
+      ? registration
+      : active === "reports"
+      ? reports
+      : active === "settings"
+      ? settings
+      : active === "records"
+      ? attendanceRecord
+      : active === "history"
+      ? history
+      : dashboard;
 
   return (
     <SafeAreaProvider>
